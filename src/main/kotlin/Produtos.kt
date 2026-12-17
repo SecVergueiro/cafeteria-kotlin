@@ -35,6 +35,10 @@ fun vender(produto: Produto, quantidade: Int): Boolean {
     return true
 }
 
+fun repor(produto: Produto, quantidade: Int) {
+    produto[QUANTIDADE] = quantidadeDe(produto) + quantidade
+}
+
 // Busca sem diferenciar maiúsculas, acentos e espaços extras: "pao de queijo" acha "Pão de Queijo".
 fun buscarProduto(produtos: List<Produto>, nome: String): Produto? =
     produtos.find { normalizar(nomeDe(it)) == normalizar(nome) }

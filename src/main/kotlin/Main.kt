@@ -12,7 +12,7 @@ fun main() {
             1 -> listarProdutos(produtos)
             2 -> adicionarProduto(produtos)
             3 -> realizarVenda(produtos)
-            4 -> println("Ainda não implementado.")
+            4 -> reporEstoque(produtos)
             0 -> println("Até logo!")
             else -> println("Opção inválida. Digite um número de 0 a 4.")
         }
