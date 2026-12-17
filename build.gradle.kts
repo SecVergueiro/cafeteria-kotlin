@@ -27,4 +27,6 @@ tasks.named<JavaExec>("run") {
 
 tasks.test {
     useJUnitPlatform()
+    // Mesma codificação do app, senão "Café" digitado nos testes vira "CafÃ©" no Windows.
+    jvmArgs("-Dfile.encoding=UTF-8")
 }
