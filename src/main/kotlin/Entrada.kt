@@ -12,12 +12,12 @@ fun lerTextoObrigatorio(mensagem: String): String? {
     }
 }
 
-fun lerNumeroInteiro(mensagem: String, minimo: Int): Int? {
+fun lerNumeroInteiro(mensagem: String, minimo: Int, maximo: Int = ESTOQUE_MAXIMO): Int? {
     while (true) {
         val texto = lerLinha(mensagem) ?: return null
         val numero = texto.toIntOrNull()
-        if (numero != null && numero >= minimo) return numero
-        println("Digite um número inteiro a partir de $minimo.")
+        if (numero != null && numero in minimo..maximo) return numero
+        println("Digite um número inteiro de $minimo a $maximo.")
     }
 }
 
@@ -30,9 +30,18 @@ fun lerPreco(mensagem: String): Double? {
     }
 }
 
-// Aceita "4,50", "4.50", "R$ 4,50" e "4". Devolve null se não for um preço maior que zero.
+private val COM_MILHAR = Regex("""\d{1,3}(\.\d{3})+(,\d{1,2})?""")
+private val SIMPLES = Regex("""\d+([.,]\d{1,2})?""")
+
+// Aceita "4,50", "4.50", "R$ 4,50", "4" e "1.234,90", com até 2 casas decimais.
+// "1.000" é lido como mil, como se escreve no Brasil. Devolve null se não for um preço maior que zero.
 fun converterPreco(texto: String): Double? {
-    val limpo = texto.replace("R$", "").trim().replace(",", ".")
-    val valor = limpo.toDoubleOrNull() ?: return null
-    return if (valor > 0 && valor.isFinite()) valor else null
+    val limpo = texto.replace("R$", "").trim()
+    val numero = when {
+        COM_MILHAR.matches(limpo) -> limpo.replace(".", "").replace(",", ".")
+        SIMPLES.matches(limpo) -> limpo.replace(",", ".")
+        else -> return null
+    }
+    val valor = numero.toDouble()
+    return if (valor > 0) valor else null
 }
