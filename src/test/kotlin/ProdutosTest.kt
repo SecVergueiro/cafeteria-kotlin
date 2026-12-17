@@ -56,6 +56,15 @@ class ProdutosTest {
     }
 
     @Test
+    fun `reposicao soma ao estoque atual`() {
+        val cafe = criarProduto("Café", 4.5, 10)
+
+        repor(cafe, 5)
+
+        assertEquals(15, quantidadeDe(cafe))
+    }
+
+    @Test
     fun `busca devolve null quando o produto nao existe`() {
         assertNull(buscarProduto(produtosIniciais(), "Suco"))
     }
