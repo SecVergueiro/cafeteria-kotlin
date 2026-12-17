@@ -1,3 +1,4 @@
+import java.text.Normalizer
 import java.util.Locale
 
 // Cada produto é um mapa mutável com nome, preço e quantidade em estoque.
@@ -25,3 +26,14 @@ fun quantidadeDe(produto: Map<String, Any>): Int = produto[QUANTIDADE] as Int
 private val BRASIL: Locale = Locale.forLanguageTag("pt-BR")
 
 fun formatarPreco(valor: Double): String = String.format(BRASIL, "R$ %.2f", valor)
+
+// Busca sem diferenciar maiúsculas, acentos e espaços extras: "pao de queijo" acha "Pão de Queijo".
+fun buscarProduto(produtos: List<Produto>, nome: String): Produto? =
+    produtos.find { normalizar(nomeDe(it)) == normalizar(nome) }
+
+private fun normalizar(texto: String): String =
+    Normalizer.normalize(texto, Normalizer.Form.NFD)
+        .replace(Regex("\\p{M}"), "")
+        .trim()
+        .replace(Regex("\\s+"), " ")
+        .lowercase()
