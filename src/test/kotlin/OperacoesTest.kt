@@ -1,6 +1,7 @@
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 
 class OperacoesTest {
 
@@ -74,5 +75,52 @@ class OperacoesTest {
         noConsole("Torta\n") { adicionarProduto(produtos) }
 
         assertEquals(3, produtos.size)
+    }
+
+    @Test
+    fun `venda desconta do estoque e mostra o total`() {
+        val produtos = produtosIniciais()
+
+        val saida = noConsole("pao de queijo\n4\n") { realizarVenda(produtos) }
+
+        assertEquals(11, quantidadeDe(buscarProduto(produtos, "Pão de Queijo")!!))
+        assertContains(saida, "Venda registrada: 4 x Pão de Queijo = R$ 12,00. Restam 11 em estoque.")
+    }
+
+    @Test
+    fun `venda com estoque insuficiente nao desconta`() {
+        val produtos = produtosIniciais()
+
+        val saida = noConsole("Bolo\n9\n") { realizarVenda(produtos) }
+
+        assertEquals(8, quantidadeDe(buscarProduto(produtos, "Bolo")!!))
+        assertContains(saida, "Estoque insuficiente: há apenas 8 unidade(s) de Bolo.")
+    }
+
+    @Test
+    fun `venda de produto inexistente avisa`() {
+        val saida = noConsole("Suco\n") { realizarVenda(produtosIniciais()) }
+
+        assertContains(saida, "Produto \"Suco\" não encontrado.")
+    }
+
+    @Test
+    fun `venda de produto esgotado avisa antes de pedir a quantidade`() {
+        val produtos = mutableListOf(criarProduto("Torta", 9.9, 0))
+
+        val saida = noConsole("Torta\n") { realizarVenda(produtos) }
+
+        assertContains(saida, "Torta está esgotado.")
+        assertFalse(saida.contains("Quantidade vendida"))
+    }
+
+    @Test
+    fun `venda pede de novo quantidade zero ou invalida`() {
+        val produtos = produtosIniciais()
+
+        val saida = noConsole("Café\n0\nduas\n2\n") { realizarVenda(produtos) }
+
+        assertContains(saida, "Digite um número inteiro a partir de 1.")
+        assertEquals(8, quantidadeDe(produtos[0]))
     }
 }

@@ -11,7 +11,8 @@ fun main() {
         when (opcao) {
             1 -> listarProdutos(produtos)
             2 -> adicionarProduto(produtos)
-            3, 4 -> println("Ainda não implementado.")
+            3 -> realizarVenda(produtos)
+            4 -> println("Ainda não implementado.")
             0 -> println("Até logo!")
             else -> println("Opção inválida. Digite um número de 0 a 4.")
         }

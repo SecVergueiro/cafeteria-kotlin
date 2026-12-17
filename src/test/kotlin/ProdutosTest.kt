@@ -1,6 +1,8 @@
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class ProdutosTest {
 
@@ -35,6 +37,22 @@ class ProdutosTest {
         assertEquals("Pão de Queijo", buscarProduto(produtos, "pao de queijo")?.let { nomeDe(it) })
         assertEquals("Café", buscarProduto(produtos, "  CAFE ")?.let { nomeDe(it) })
         assertEquals("Pão de Queijo", buscarProduto(produtos, "Pão  de   Queijo")?.let { nomeDe(it) })
+    }
+
+    @Test
+    fun `venda tira do estoque quando ha o suficiente`() {
+        val bolo = criarProduto("Bolo", 6.0, 8)
+
+        assertTrue(vender(bolo, 8))
+        assertEquals(0, quantidadeDe(bolo))
+    }
+
+    @Test
+    fun `venda maior que o estoque nao mexe no estoque`() {
+        val bolo = criarProduto("Bolo", 6.0, 8)
+
+        assertFalse(vender(bolo, 9))
+        assertEquals(8, quantidadeDe(bolo))
     }
 
     @Test

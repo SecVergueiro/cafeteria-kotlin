@@ -27,6 +27,14 @@ private val BRASIL: Locale = Locale.forLanguageTag("pt-BR")
 
 fun formatarPreco(valor: Double): String = String.format(BRASIL, "R$ %.2f", valor)
 
+// Tira a quantidade do estoque. Devolve false, sem mexer no estoque, se não houver o suficiente.
+fun vender(produto: Produto, quantidade: Int): Boolean {
+    val emEstoque = quantidadeDe(produto)
+    if (quantidade > emEstoque) return false
+    produto[QUANTIDADE] = emEstoque - quantidade
+    return true
+}
+
 // Busca sem diferenciar maiúsculas, acentos e espaços extras: "pao de queijo" acha "Pão de Queijo".
 fun buscarProduto(produtos: List<Produto>, nome: String): Produto? =
     produtos.find { normalizar(nomeDe(it)) == normalizar(nome) }
