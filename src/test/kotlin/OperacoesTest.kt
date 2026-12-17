@@ -123,4 +123,36 @@ class OperacoesTest {
         assertContains(saida, "Digite um número inteiro a partir de 1.")
         assertEquals(8, quantidadeDe(produtos[0]))
     }
+
+    @Test
+    fun `reposicao soma ao estoque do produto existente`() {
+        val produtos = produtosIniciais()
+
+        val saida = noConsole("BOLO\n12\n") { reporEstoque(produtos) }
+
+        assertEquals(20, quantidadeDe(buscarProduto(produtos, "Bolo")!!))
+        assertContains(saida, "Estoque de Bolo atualizado: 20 unidade(s).")
+    }
+
+    @Test
+    fun `reposicao de produto inexistente oferece cadastrar sem pedir o nome de novo`() {
+        val produtos = produtosIniciais()
+
+        val saida = noConsole("Croissant\ns\n8,00\n6\n") { reporEstoque(produtos) }
+
+        assertEquals(4, produtos.size)
+        assertEquals("Croissant", nomeDe(produtos.last()))
+        assertEquals(6, quantidadeDe(produtos.last()))
+        assertFalse(saida.contains("Nome do produto:"))
+    }
+
+    @Test
+    fun `reposicao de produto inexistente nao cadastra quando a resposta e nao`() {
+        val produtos = produtosIniciais()
+
+        val saida = noConsole("Croissant\nn\n") { reporEstoque(produtos) }
+
+        assertEquals(3, produtos.size)
+        assertContains(saida, "Nada foi alterado.")
+    }
 }

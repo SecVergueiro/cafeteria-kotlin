@@ -13,8 +13,9 @@ fun listarProdutos(produtos: List<Produto>) {
     }
 }
 
-fun adicionarProduto(produtos: MutableList<Produto>) {
-    val nome = lerTextoObrigatorio("Nome do produto: ") ?: return
+// Quando vem da reposição, o nome já foi digitado e não é pedido de novo.
+fun adicionarProduto(produtos: MutableList<Produto>, nomeInformado: String? = null) {
+    val nome = nomeInformado ?: lerTextoObrigatorio("Nome do produto: ") ?: return
 
     val existente = buscarProduto(produtos, nome)
     if (existente != null) {
@@ -49,5 +50,24 @@ fun realizarVenda(produtos: MutableList<Produto>) {
         println("Venda registrada: $quantidade x ${nomeDe(produto)} = ${formatarPreco(total)}. Restam ${quantidadeDe(produto)} em estoque.")
     } else {
         println("Estoque insuficiente: há apenas ${quantidadeDe(produto)} unidade(s) de ${nomeDe(produto)}.")
+    }
+}
+
+fun reporEstoque(produtos: MutableList<Produto>) {
+    val nome = lerTextoObrigatorio("Produto a repor: ") ?: return
+
+    val produto = buscarProduto(produtos, nome)
+    if (produto != null) {
+        val quantidade = lerNumeroInteiro("Quantidade a repor: ", minimo = 1) ?: return
+        repor(produto, quantidade)
+        println("Estoque de ${nomeDe(produto)} atualizado: ${quantidadeDe(produto)} unidade(s).")
+        return
+    }
+
+    val resposta = lerLinha("Produto \"$nome\" não encontrado. Deseja adicioná-lo como novo produto? (s/n): ") ?: return
+    if (resposta.lowercase() in listOf("s", "sim")) {
+        adicionarProduto(produtos, nome)
+    } else {
+        println("Nada foi alterado.")
     }
 }
