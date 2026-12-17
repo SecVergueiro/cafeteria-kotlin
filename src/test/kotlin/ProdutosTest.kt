@@ -19,4 +19,11 @@ class ProdutosTest {
 
         assertEquals(10, quantidadeDe(produtosIniciais()[0]))
     }
+
+    @Test
+    fun `preco sai no formato brasileiro`() {
+        assertEquals("R$ 4,50", formatarPreco(4.5))
+        assertEquals("R$ 1234,90", formatarPreco(1234.9))
+        assertEquals("R$ 0,10", formatarPreco(0.1))
+    }
 }
