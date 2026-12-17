@@ -8,6 +8,9 @@ const val NOME = "nome"
 const val PRECO = "preco"
 const val QUANTIDADE = "quantidade"
 
+// Limite de unidades por produto. Evita números absurdos e o estouro do Int na reposição.
+const val ESTOQUE_MAXIMO = 100_000
+
 fun criarProduto(nome: String, preco: Double, quantidade: Int): Produto =
     mutableMapOf(NOME to nome, PRECO to preco, QUANTIDADE to quantidade)
 
@@ -25,7 +28,7 @@ fun quantidadeDe(produto: Map<String, Any>): Int = produto[QUANTIDADE] as Int
 
 private val BRASIL: Locale = Locale.forLanguageTag("pt-BR")
 
-fun formatarPreco(valor: Double): String = String.format(BRASIL, "R$ %.2f", valor)
+fun formatarPreco(valor: Double): String = String.format(BRASIL, "R$ %,.2f", valor)
 
 // Tira a quantidade do estoque. Devolve false, sem mexer no estoque, se não houver o suficiente.
 fun vender(produto: Produto, quantidade: Int): Boolean {

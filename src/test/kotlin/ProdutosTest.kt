@@ -26,7 +26,7 @@ class ProdutosTest {
     @Test
     fun `preco sai no formato brasileiro`() {
         assertEquals("R$ 4,50", formatarPreco(4.5))
-        assertEquals("R$ 1234,90", formatarPreco(1234.9))
+        assertEquals("R$ 1.234,90", formatarPreco(1234.9))
         assertEquals("R$ 0,10", formatarPreco(0.1))
     }
 
