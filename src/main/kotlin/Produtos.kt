@@ -1,3 +1,5 @@
+import java.util.Locale
+
 // Cada produto é um mapa mutável com nome, preço e quantidade em estoque.
 typealias Produto = MutableMap<String, Any>
 
@@ -19,3 +21,7 @@ fun nomeDe(produto: Map<String, Any>): String = produto[NOME] as String
 fun precoDe(produto: Map<String, Any>): Double = produto[PRECO] as Double
 
 fun quantidadeDe(produto: Map<String, Any>): Int = produto[QUANTIDADE] as Int
+
+private val BRASIL: Locale = Locale.forLanguageTag("pt-BR")
+
+fun formatarPreco(valor: Double): String = String.format(BRASIL, "R$ %.2f", valor)
