@@ -4,12 +4,16 @@ fun listarProdutos(produtos: List<Produto>) {
         return
     }
 
+    // As colunas crescem com o maior nome e o maior preço, para a tabela não desalinhar.
+    val largNome = maxOf("Produto".length, produtos.maxOf { nomeDe(it).length })
+    val largPreco = maxOf("Preço".length, produtos.maxOf { formatarPreco(precoDe(it)).length })
+
     println()
-    println("%-20s %10s %8s".format("Produto", "Preço", "Estoque"))
+    println("%-${largNome}s  %${largPreco}s  %7s".format("Produto", "Preço", "Estoque"))
     for (produto in produtos) {
         val quantidade = quantidadeDe(produto)
         val aviso = if (quantidade == 0) "  (esgotado)" else ""
-        println("%-20s %10s %8d%s".format(nomeDe(produto), formatarPreco(precoDe(produto)), quantidade, aviso))
+        println("%-${largNome}s  %${largPreco}s  %7d%s".format(nomeDe(produto), formatarPreco(precoDe(produto)), quantidade, aviso))
     }
 }
 
@@ -58,7 +62,12 @@ fun reporEstoque(produtos: MutableList<Produto>) {
 
     val produto = buscarProduto(produtos, nome)
     if (produto != null) {
-        val quantidade = lerNumeroInteiro("Quantidade a repor: ", minimo = 1) ?: return
+        val espaco = ESTOQUE_MAXIMO - quantidadeDe(produto)
+        if (espaco == 0) {
+            println("${nomeDe(produto)} já está no limite de $ESTOQUE_MAXIMO unidades.")
+            return
+        }
+        val quantidade = lerNumeroInteiro("Quantidade a repor: ", minimo = 1, maximo = espaco) ?: return
         repor(produto, quantidade)
         println("Estoque de ${nomeDe(produto)} atualizado: ${quantidadeDe(produto)} unidade(s).")
         return

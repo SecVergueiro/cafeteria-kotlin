@@ -2,6 +2,7 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class OperacoesTest {
 
@@ -9,11 +10,33 @@ class OperacoesTest {
     fun `listagem mostra nome, preco e estoque de cada produto`() {
         val saida = noConsole { listarProdutos(produtosIniciais()) }
 
-        assertContains(saida, "Café")
-        assertContains(saida, "R$ 4,50")
-        assertContains(saida, "Pão de Queijo")
-        assertContains(saida, "15")
-        assertContains(saida, "Bolo")
+        assertTrue(Regex("Café\\s+R\\$ 4,50\\s+10\n").containsMatchIn(saida))
+        assertTrue(Regex("Pão de Queijo\\s+R\\$ 3,00\\s+15\n").containsMatchIn(saida))
+        assertTrue(Regex("Bolo\\s+R\\$ 6,00\\s+8\n").containsMatchIn(saida))
+    }
+
+    @Test
+    fun `colunas continuam alinhadas com nome e preco longos`() {
+        val produtos = produtosIniciais()
+        produtos.add(criarProduto("Croissant de chocolate belga", 1000.0, 5))
+
+        val linhas = noConsole { listarProdutos(produtos) }.lines().filter { it.isNotBlank() }
+
+        // O estoque fica alinhado à direita, então toda linha (cabeçalho incluso) tem o mesmo tamanho.
+        assertEquals(1, linhas.map { it.length }.toSet().size, "tabela desalinhada:\n${linhas.joinToString("\n")}")
+    }
+
+    @Test
+    fun `reposicao nao passa do limite de estoque`() {
+        val produtos = produtosIniciais()
+
+        val saida = noConsole("Café\n2147483647\n99990\n") { reporEstoque(produtos) }
+
+        assertContains(saida, "Digite um número inteiro de 1 a 99990.")
+        assertEquals(ESTOQUE_MAXIMO, quantidadeDe(produtos[0]))
+
+        val cheio = noConsole("Café\n") { reporEstoque(produtos) }
+        assertContains(cheio, "Café já está no limite de 100000 unidades.")
     }
 
     @Test
@@ -120,7 +143,7 @@ class OperacoesTest {
 
         val saida = noConsole("Café\n0\nduas\n2\n") { realizarVenda(produtos) }
 
-        assertContains(saida, "Digite um número inteiro a partir de 1.")
+        assertContains(saida, "Digite um número inteiro de 1 a 100000.")
         assertEquals(8, quantidadeDe(produtos[0]))
     }
 
