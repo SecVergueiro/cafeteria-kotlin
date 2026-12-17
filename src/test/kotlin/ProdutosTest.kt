@@ -1,5 +1,6 @@
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class ProdutosTest {
 
@@ -25,5 +26,19 @@ class ProdutosTest {
         assertEquals("R$ 4,50", formatarPreco(4.5))
         assertEquals("R$ 1234,90", formatarPreco(1234.9))
         assertEquals("R$ 0,10", formatarPreco(0.1))
+    }
+
+    @Test
+    fun `busca ignora maiusculas, acentos e espacos extras`() {
+        val produtos = produtosIniciais()
+
+        assertEquals("Pão de Queijo", buscarProduto(produtos, "pao de queijo")?.let { nomeDe(it) })
+        assertEquals("Café", buscarProduto(produtos, "  CAFE ")?.let { nomeDe(it) })
+        assertEquals("Pão de Queijo", buscarProduto(produtos, "Pão  de   Queijo")?.let { nomeDe(it) })
+    }
+
+    @Test
+    fun `busca devolve null quando o produto nao existe`() {
+        assertNull(buscarProduto(produtosIniciais(), "Suco"))
     }
 }
